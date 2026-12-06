@@ -32,3 +32,11 @@ API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 - Usage metrics are aggregate snapshots imported by authorized users; the platform does not instrument or proxy live API traffic.
 - API specification URLs are references; the platform does not execute imported API specifications or scan live services.
 - The frontend stores session tokens in sessionStorage. A production deployment should use Secure, HttpOnly, SameSite refresh cookies and CSRF protections.
+
+## Milestone 3 — consumer applications and API entitlements
+
+- Register tenant-scoped consumer applications with accountable owner, email and environment.
+- Attach consumer applications to API access requests; an approval creates an API subscription entitlement with granted scopes and documented default quota metadata.
+- Manage subscription lifecycle (active, suspended, revoked) with API-owner authorization and audit events.
+- Browse app-to-API subscription relationships and entitlement metadata.
+- Entitlements do not issue credentials, provision downstream systems, proxy API calls or enforce runtime quotas.
