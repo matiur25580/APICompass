@@ -2,10 +2,26 @@
 
 Enterprise API lifecycle and developer enablement workspace.
 
-APICompass helps engineering organizations discover trusted APIs, understand ownership, track versions and lifecycle state, coordinate access requests, and communicate changes across service consumers.
+APICompass gives engineering teams a shared place to discover APIs, identify accountable owners, understand versions and lifecycle state, request access, coordinate reviews and communicate breaking changes.
 
-## Planned milestones
-- **Milestone 1 — Engineering foundation:** React + TypeScript + Vite, Express + TypeScript, MongoDB/Mongoose, validated configuration, secure middleware, tests, Docker and CI.
-- **Milestone 2 — API catalog and lifecycle:** tenant-aware API catalog, ownership, version records, access requests, lifecycle reviews, change notices, usage insight records and audit history.
+## Technology
+- React, TypeScript and Vite
+- Node.js, Express and TypeScript
+- MongoDB and Mongoose
+- Zod configuration validation, Pino structured logging, Helmet and explicit CORS
+- Vitest and Supertest
+- Docker Compose and GitHub Actions
 
-APICompass is a catalog and coordination system; it does not proxy production API traffic or issue credentials in the foundation milestone.
+## Getting started
+1. Copy `.env.example` to `.env` and adjust values.
+2. Start MongoDB locally or run `docker compose up --build`.
+3. Install dependencies with `npm install`.
+4. Run `npm run dev` to start the API and web workspaces.
+
+API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
+
+## Milestones
+- **Milestone 1 — Engineering foundation:** monorepo, validated configuration, secure API baseline, frontend shell, tests, Docker and CI.
+- **Milestone 2 — API catalog and lifecycle:** tenant-scoped API catalog, ownership, version registry, access requests, lifecycle reviews, change notices and audit history.
+
+APICompass is a catalog and coordination system. It does not proxy production API traffic, issue production credentials or guarantee API compatibility.
