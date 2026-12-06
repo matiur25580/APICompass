@@ -28,7 +28,7 @@ const registerSchema=z.object({name:z.string().trim().min(2).max(100),email,pass
 const loginSchema=z.object({email,password:z.string().min(1).max(128)}).strict();
 const apiSchema=z.object({name:z.string().trim().min(2).max(160),slug:z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100),description:z.string().max(3000).default(""),domain:z.string().trim().min(2).max(120),protocol:z.enum(["REST","GraphQL","gRPC","WebSocket","AsyncAPI"]),baseUrl:z.string().url().max(2048),visibility:z.enum(["internal","partner","public"]).default("internal"),ownerTeam:z.string().trim().min(2).max(120),ownerUserId:z.string().regex(/^[a-f\d]{24}$/i).nullable().optional()}).strict();
 const versionSchema=z.object({version:z.string().regex(/^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/),specUrl:z.string().url().max(2048),releaseNotes:z.string().max(3000).default(""),breakingChange:z.boolean().default(false),releasedAt:z.coerce.date().optional()}).strict();
-const requestSchema=z.object({reason:z.string().trim().min(10).max(2000),requestedScopes:z.array(z.string().trim().min(1).max(100)).max(30).default([]),consumerAppId:z.string().regex(/^[a-f\\d]{24}$/i).optional()}).strict();
+const requestSchema=z.object({reason:z.string().trim().min(10).max(2000),requestedScopes:z.array(z.string().trim().min(1).max(100)).max(30).default([]),consumerAppId:z.string().regex(/^[a-f\d]{24}$/i).optional()}).strict();
 const idSchema=z.string().regex(/^[a-f\d]{24}$/i);
 function digest(v:string){return createHash("sha256").update(v).digest("hex");}
 async function hashPassword(v:string){const salt=randomBytes(16).toString("hex"),key=await scrypt(v,salt,64) as Buffer;return salt+":"+key.toString("hex");}
