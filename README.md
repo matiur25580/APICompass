@@ -25,7 +25,7 @@ API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 - **Milestone 1 — Engineering foundation:** monorepo, validated configuration, secure API baseline, frontend shell, tests, Docker and CI.
 - **Milestone 2 — API catalog and lifecycle:** tenant-scoped catalog, API owners, semantic version records, access requests and decisions, lifecycle reviews, change notices, aggregate usage snapshots and audit history.\n- **Milestone 3 — Consumer applications and entitlements:** registered consumer systems, approval-linked API subscriptions, scope snapshots, quota metadata and controlled subscription lifecycle.
 
-## Security and boundaries
+- **Milestone 4 — API governance intelligence:** transparent API lifecycle risk scores, overdue review/sunset tracking, aggregate usage error context and tenant-scoped portfolio reporting.\n\nSee `docs/MILESTONE-4.md` for the governance scoring formula and its limitations.\n\n## Security and boundaries
 - Tenant identity is derived from the authenticated membership, never trusted from request bodies.
 - Roles are owner, admin, API owner, developer and viewer.
 - API access approvals linked to a registered consumer application create a governance entitlement with scope and quota metadata; they do not issue credentials or provision downstream systems.
