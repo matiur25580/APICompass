@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useState,type FormEvent} from "react";
 import ConsumerEntitlements from "./ConsumerEntitlements.js";
+import ReliabilityInsights from "./ReliabilityInsights.js";
 type ApiItem={_id:string;name:string;slug:string;domain:string;protocol:string;baseUrl:string;ownerTeam:string;lifecycle:string};
 type ConsumerApp={_id:string;name:string;slug:string;ownerName:string;ownerEmail:string;environment:string;status:string};
 type Row={_id:string;apiId:string;status:string;requesterId?:string;reason?:string;requestedScopes?:string[];version?:string;specUrl?:string;breakingChange?:boolean;title?:string;body?:string;changeType?:string;dueAt?:string;outcome?:string};
@@ -37,5 +38,5 @@ export default function App(){
  <h3 className="minor-title">Version registry</h3>{versions.length?<div className="table-wrap"><table><thead><tr><th>Version</th><th>Status</th><th>Breaking</th><th>Specification</th><th>Lifecycle</th></tr></thead><tbody>{versions.map(v=><tr key={v._id}><td>{v.version}</td><td>{v.status}</td><td>{v.breakingChange?"Yes":"No"}</td><td><a href={v.specUrl} target="_blank" rel="noreferrer">Open spec ↗</a></td><td><select value={v.status} onChange={e=>updateVersionStatus(v._id,e.target.value)}>{["draft","current","deprecated","sunset"].map(s=><option key={s}>{s}</option>)}</select></td></tr>)}</tbody></table></div>:<p className="muted">No versions registered.</p>}
  <h3 className="minor-title" id="reviews">Lifecycle reviews</h3>{reviews.length?reviews.map(r=><div className="notice-row" key={r._id}><span>{new Date(r.dueAt||Date.now()).toLocaleDateString()} · {r.status}</span>{r.status==="scheduled"&&<div className="actions">{["retain","deprecate","retire","revise"].map(o=><button className="secondary small" key={o} onClick={()=>finishReview(r._id,o)}>{o}</button>)}</div>}</div>):<p className="muted">No scheduled reviews for this API.</p>}</section>}
 
-<ConsumerEntitlements token={token}/><footer>APICompass · Catalog and coordination system; production API traffic is not proxied.</footer></section></main>;
+<ConsumerEntitlements token={token}/><ReliabilityInsights token={token}/><footer>APICompass · Catalog and coordination system; production API traffic is not proxied.</footer></section></main>;
 }

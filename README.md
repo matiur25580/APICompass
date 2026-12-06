@@ -40,3 +40,11 @@ API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 - Manage subscription lifecycle (active, suspended, revoked) with API-owner authorization and audit events.
 - Browse app-to-API subscription relationships and entitlement metadata.
 - Entitlements do not issue credentials, provision downstream systems, proxy API calls or enforce runtime quotas.
+
+## Milestone 4 — API reliability and lifecycle intelligence
+
+- Portfolio view of latest imported request/error aggregates, per-API error rates and deterministic reliability bands.
+- Compare the latest imported usage period with the previous period for request-volume and error-rate movement.
+- Highlight overdue lifecycle reviews and upcoming version deprecation/sunset dates.
+- Provide per-API usage history and version lifecycle detail.
+- Scores and recommendations use imported aggregate records only; no live telemetry, uptime probing or SLA guarantees are claimed.

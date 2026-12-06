@@ -34,3 +34,6 @@ Every domain query is constrained by the authenticated organization ID. Related 
 - **ApiSubscription:** approved API-to-consumer entitlement, granted scopes, quota/burst metadata and active/suspended/revoked lifecycle.
 - Approving an access request creates a subscription only when a tenant-owned active consumer application was attached. Existing access requests without an application remain decision records without entitlement.
 - Quotas are policy metadata only; no credentials are minted and no gateway/runtime enforcement is provided.
+
+## Milestone 4 — reliability intelligence
+The portfolio insight endpoints aggregate the latest imported usage snapshot per API and combine it with lifecycle-review and version deprecation/sunset metadata. Reliability bands are deterministic indicators derived from error rate; trend deltas compare adjacent imported periods. The product does not collect live traffic, probe service availability or calculate contractual SLA uptime.
