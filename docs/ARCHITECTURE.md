@@ -16,3 +16,15 @@
 
 ## Product boundaries
 The foundation does not yet contain API catalog records, credentials, API proxying, access approvals, lifecycle reviews or change notices. Those are Milestone 2 domain capabilities. APICompass coordinates API discovery and governance; it is not an API gateway.
+
+
+## Milestone 2 domain
+- **ApiService:** tenant-scoped API catalog record with slug, domain, protocol, base URL, visibility, lifecycle and accountable team.
+- **ApiVersion:** SemVer version record, specification reference, release notes, breaking-change flag and lifecycle dates.
+- **AccessRequest:** consumer reason, requested scopes, pending/approved/rejected decision and decision metadata.
+- **LifecycleReview:** scheduled review with retain/deprecate/retire/revise outcome.
+- **ChangeNotice:** dated consumer/internal communication for announcements, breaking changes, deprecations, sunsets and maintenance.
+- **UsageSnapshot:** aggregate request/error counts for a bounded period; no live traffic collection.
+- **AuditEvent:** append-only application event records for catalog, request, review and snapshot actions.
+
+Every domain query is constrained by the authenticated organization ID. Related API/version IDs are checked within the same tenant before writes. Unique compound indexes protect API slugs and version numbers within an API.
