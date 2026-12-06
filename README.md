@@ -23,13 +23,13 @@ API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 
 ## Milestones
 - **Milestone 1 — Engineering foundation:** monorepo, validated configuration, secure API baseline, frontend shell, tests, Docker and CI.
-- **Milestone 2 — API catalog and lifecycle:** tenant-scoped catalog, API owners, semantic version records, access requests and decisions, lifecycle reviews, change notices, aggregate usage snapshots and audit history.
+- **Milestone 2 — API catalog and lifecycle:** tenant-scoped catalog, API owners, semantic version records, access requests and decisions, lifecycle reviews, change notices, aggregate usage snapshots and audit history.\n- **Milestone 3 — Consumer applications and entitlements:** registered consumer systems, approval-linked API subscriptions, scope snapshots, quota metadata and controlled subscription lifecycle.
 
 ## Security and boundaries
 - Tenant identity is derived from the authenticated membership, never trusted from request bodies.
 - Roles are owner, admin, API owner, developer and viewer.
-- API access approvals record governance decisions only; they do not issue credentials or provision downstream systems.
-- Usage metrics are aggregate snapshots imported by authorized users; the platform does not instrument or proxy live API traffic.
+- API access approvals linked to a registered consumer application create a governance entitlement with scope and quota metadata; they do not issue credentials or provision downstream systems.
+- Usage metrics are aggregate snapshots imported by authorized users; the platform does not instrument or proxy live API traffic.\n- Subscription quota and burst values are descriptive governance metadata; they are not enforced by a gateway or runtime traffic limiter.
 - API specification URLs are references; the platform does not execute imported API specifications or scan live services.
 - The frontend stores session tokens in sessionStorage. A production deployment should use Secure, HttpOnly, SameSite refresh cookies and CSRF protections.
 
