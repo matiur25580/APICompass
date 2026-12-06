@@ -6,7 +6,6 @@ import mongoose,{Schema} from "mongoose";
 import {z} from "zod";
 import {env} from "./config/env.js";
 import {canTransitionSubscription,effectiveSubscriptionStatus} from "./subscription-policy.js";
-import {canTransitionSubscription} from "./entitlements.logic.js";
 const scrypt=promisify(scryptCallback);
 const roles=["owner","admin","api_owner","developer","viewer"] as const;
 type Role=typeof roles[number];type Principal={userId:string;organizationId:string;role:Role};type AuthRequest=Request&{principal?:Principal};
