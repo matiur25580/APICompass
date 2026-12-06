@@ -2,18 +2,19 @@
 
 Enterprise API lifecycle and developer enablement workspace.
 
-APICompass gives engineering teams a shared place to discover APIs, identify accountable owners, understand versions and lifecycle state, request access, coordinate reviews and communicate breaking changes.
+APICompass gives engineering teams a shared place to discover APIs, identify accountable owners, understand versions and lifecycle state, coordinate consumer access, schedule lifecycle reviews and communicate changes.
 
 ## Technology
 - React, TypeScript and Vite
 - Node.js, Express and TypeScript
 - MongoDB and Mongoose
-- Zod configuration validation, Pino structured logging, Helmet and explicit CORS
+- Zod validation, Pino structured logging, Helmet and explicit CORS
+- Scrypt password hashing, signed short-lived access tokens and rotating opaque refresh sessions
 - Vitest and Supertest
 - Docker Compose and GitHub Actions
 
 ## Getting started
-1. Copy `.env.example` to `.env` and adjust values.
+1. Copy `.env.example` to `.env`; configure a random `JWT_SECRET` of at least 32 characters for production.
 2. Start MongoDB locally or run `docker compose up --build`.
 3. Install dependencies with `npm install`.
 4. Run `npm run dev` to start the API and web workspaces.
@@ -22,6 +23,12 @@ API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 
 ## Milestones
 - **Milestone 1 — Engineering foundation:** monorepo, validated configuration, secure API baseline, frontend shell, tests, Docker and CI.
-- **Milestone 2 — API catalog and lifecycle:** tenant-scoped API catalog, ownership, version registry, access requests, lifecycle reviews, change notices and audit history.
+- **Milestone 2 — API catalog and lifecycle:** tenant-scoped catalog, API owners, semantic version records, access requests and decisions, lifecycle reviews, change notices, aggregate usage snapshots and audit history.
 
-APICompass is a catalog and coordination system. It does not proxy production API traffic, issue production credentials or guarantee API compatibility.
+## Security and boundaries
+- Tenant identity is derived from the authenticated membership, never trusted from request bodies.
+- Roles are owner, admin, API owner, developer and viewer.
+- API access approvals record governance decisions only; they do not issue credentials or provision downstream systems.
+- Usage metrics are aggregate snapshots imported by authorized users; the platform does not instrument or proxy live API traffic.
+- API specification URLs are references; the platform does not execute imported API specifications or scan live services.
+- The frontend stores session tokens in sessionStorage. A production deployment should use Secure, HttpOnly, SameSite refresh cookies and CSRF protections.
