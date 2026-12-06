@@ -5,6 +5,7 @@ import {Router,type Request,type Response,type NextFunction} from "express";
 import mongoose,{Schema} from "mongoose";
 import {z} from "zod";
 import {env} from "./config/env.js";
+import {calculateGovernanceRisk} from "./governance-insights.js";
 import {canTransitionSubscription,effectiveSubscriptionStatus} from "./subscription-policy.js";
 const scrypt=promisify(scryptCallback);
 const roles=["owner","admin","api_owner","developer","viewer"] as const;
@@ -80,5 +81,32 @@ router.patch("/consumer-apps/:id/status",permit("owner","admin"),async(req:AuthR
 router.get("/subscriptions",async(req:AuthRequest,res)=>{const p=req.principal!,filter:Record<string,unknown>={organizationId:p.organizationId};if(["active","suspended","revoked"].includes(String(req.query.status)))filter.status=req.query.status;if(typeof req.query.apiId==="string")filter.apiId=idSchema.parse(req.query.apiId);const items=await ApiSubscription.find(filter).sort({createdAt:-1}).limit(200).lean();return res.json({items:items.map((item:any)=>({...item,effectiveStatus:effectiveSubscriptionStatus(item.status,item.expiresAt)}))});});
 router.get("/consumer-apps/:id/subscriptions",async(req:AuthRequest,res)=>{const p=req.principal!,id=idSchema.parse(req.params.id);if(!await ConsumerApplication.exists({_id:id,organizationId:p.organizationId}))return res.status(404).json({error:{code:"CONSUMER_APP_NOT_FOUND",message:"Consumer application not found"}});const items=await ApiSubscription.find({organizationId:p.organizationId,consumerAppId:id}).sort({createdAt:-1}).limit(100).lean();return res.json({items});});
 router.patch("/subscriptions/:id/status",permit("owner","admin","api_owner"),async(req:AuthRequest,res)=>{const p=req.principal!,id=idSchema.parse(req.params.id),v=z.object({status:z.enum(["active","suspended","revoked"])}).strict().parse(req.body),current=await ApiSubscription.findOne({_id:id,organizationId:p.organizationId});if(!current)return res.status(404).json({error:{code:"SUBSCRIPTION_NOT_FOUND",message:"Subscription not found"}});if(effectiveSubscriptionStatus(current.status,current.expiresAt)==="expired"&&v.status!=="revoked")return res.status(409).json({error:{code:"SUBSCRIPTION_EXPIRED",message:"Expired subscriptions cannot be reactivated"}});const api=await ApiService.findOne({_id:current.apiId,organizationId:p.organizationId}).select("ownerUserId").lean() as {ownerUserId?:mongoose.Types.ObjectId|null}|null;if(p.role==="api_owner"&&String(api?.ownerUserId)!==p.userId)return res.status(403).json({error:{code:"FORBIDDEN",message:"Only the assigned API owner may manage this subscription"}});if(!canTransitionSubscription(current.status,v.status))return res.status(409).json({error:{code:"INVALID_TRANSITION",message:"Subscription status transition is not allowed"}});current.status=v.status;await current.save();await audit(p,"api_subscription.status_changed","api_subscription",String(id),v);return res.json(current);});
+
+router.get("/governance/overview",async(req:AuthRequest,res)=>{
+ const organizationId=new mongoose.Types.ObjectId(req.principal!.organizationId),now=new Date();
+ const [apis,reviewRows,versionRows,usageRows,requestRows,subscriptionRows]=await Promise.all([
+  ApiService.find({organizationId}).sort({updatedAt:-1}).limit(200).select("name slug domain protocol ownerTeam lifecycle updatedAt").lean(),
+  LifecycleReview.aggregate([{$match:{organizationId,status:"scheduled",dueAt:{$lt:now}}},{$group:{_id:"$apiId",count:{$sum:1}}}]),
+  ApiVersion.aggregate([{$match:{organizationId,status:"sunset"}},{$group:{_id:"$apiId",count:{$sum:1}}}]),
+  UsageSnapshot.aggregate([{$match:{organizationId}},{$group:{_id:"$apiId",requestCount:{$sum:"$requestCount"},errorCount:{$sum:"$errorCount"}}}]),
+  AccessRequest.aggregate([{$match:{organizationId,status:"pending"}},{$group:{_id:"$apiId",count:{$sum:1}}}]),
+  ApiSubscription.aggregate([{$match:{organizationId,status:"active", $or:[{expiresAt:null},{expiresAt:{$exists:false}},{expiresAt:{$gt:now}}]}},{$group:{_id:"$apiId",count:{$sum:1}}}])
+ ]);
+ const indexed=(rows:any[])=>new Map(rows.map(row=>[String(row._id),row]));
+ const reviews=indexed(reviewRows),versions=indexed(versionRows),usage=indexed(usageRows),requests=indexed(requestRows),subscriptions=indexed(subscriptionRows);
+ const items=apis.map((api:any)=>{
+  const id=String(api._id),r=reviews.get(id),v=versions.get(id),u=usage.get(id),q=requests.get(id),s=subscriptions.get(id);
+  const risk=calculateGovernanceRisk({lifecycle:api.lifecycle,overdueReviews:r?.count??0,sunsetVersions:v?.count??0,requestCount:u?.requestCount??0,errorCount:u?.errorCount??0});
+  return {apiId:id,name:api.name,slug:api.slug,domain:api.domain,protocol:api.protocol,ownerTeam:api.ownerTeam,lifecycle:api.lifecycle,updatedAt:api.updatedAt,overdueReviews:r?.count??0,sunsetVersions:v?.count??0,usage:{requestCount:u?.requestCount??0,errorCount:u?.errorCount??0,errorRate:risk.errorRate,available:risk.usageAvailable},pendingAccessRequests:q?.count??0,activeSubscriptions:s?.count??0,risk};
+ }).sort((a:any,b:any)=>a.risk.score-b.risk.score);
+ const assessed=items.length;
+ return res.json({
+  methodology:"Governance score starts at 100. Penalties: overdue scheduled review 15 points each (max 30); deprecated API 15; retired API 25; each sunset version 10 (max 20); imported usage error rate >=5%: 10 points, >=10%: 20 points. Scores are clamped to 0–100. Missing usage data is not penalized.",
+  scope:{apisAnalyzed:items.length,capped:items.length===200},
+  summary:{overdueReviews:items.reduce((n:number,x:any)=>n+x.overdueReviews,0),sunsetVersions:items.reduce((n:number,x:any)=>n+x.sunsetVersions,0),pendingAccessRequests:items.reduce((n:number,x:any)=>n+x.pendingAccessRequests,0),activeSubscriptions:items.reduce((n:number,x:any)=>n+x.activeSubscriptions,0),importedRequests:items.reduce((n:number,x:any)=>n+x.usage.requestCount,0),importedErrors:items.reduce((n:number,x:any)=>n+x.usage.errorCount,0),averageGovernanceScore:assessed?Math.round(items.reduce((n:number,x:any)=>n+x.risk.score,0)/assessed):null},
+  items
+ });
+});
+
 router.get("/audit",permit("owner","admin"),async(req:AuthRequest,res)=>{const p=req.principal!,page=Math.max(1,Number(req.query.page)||1),[items,total]=await Promise.all([Audit.find({organizationId:p.organizationId}).sort({createdAt:-1}).skip((page-1)*25).limit(25).lean(),Audit.countDocuments({organizationId:p.organizationId})]);return res.json({items,page,total,pages:Math.ceil(total/25)});});
 export const apiCompassRouter=router;
