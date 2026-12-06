@@ -28,3 +28,9 @@ The foundation does not yet contain API catalog records, credentials, API proxyi
 - **AuditEvent:** append-only application event records for catalog, request, review and snapshot actions.
 
 Every domain query is constrained by the authenticated organization ID. Related API/version IDs are checked within the same tenant before writes. Unique compound indexes protect API slugs and version numbers within an API.
+
+## Milestone 3 — consumer entitlements
+- **ConsumerApplication:** tenant-scoped consuming system identity, owner contact and environment.
+- **ApiSubscription:** approved API-to-consumer entitlement, granted scopes, quota/burst metadata and active/suspended/revoked lifecycle.
+- Approving an access request creates a subscription only when a tenant-owned active consumer application was attached. Existing access requests without an application remain decision records without entitlement.
+- Quotas are policy metadata only; no credentials are minted and no gateway/runtime enforcement is provided.
