@@ -21,6 +21,10 @@ APICompass gives engineering teams a shared place to discover APIs, identify acc
 
 API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 
+## API and security references
+- [Implemented API reference](docs/API.md)
+- [Security test matrix and prioritized coverage gaps](docs/security-test-matrix.md)
+
 ## Milestones
 - **Milestone 1 — Engineering foundation:** monorepo, validated configuration, secure API baseline, frontend shell, tests, Docker and CI.
 - **Milestone 2 — API catalog and lifecycle:** tenant-scoped catalog, API owners, semantic version records, access requests and decisions, lifecycle reviews, change notices, aggregate usage snapshots and audit history.\n- **Milestone 3 — Consumer applications and entitlements:** registered consumer systems, approval-linked API subscriptions, scope snapshots, quota metadata and controlled subscription lifecycle.
