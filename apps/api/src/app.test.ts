@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "./app.js";
+import { escapeSearchTerm } from "./api-compass.js";
 
 describe("APICompass HTTP security boundary", () => {
   it("serves liveness without authentication", async () => {
@@ -41,5 +42,13 @@ describe("APICompass HTTP security boundary", () => {
     const response = await request(createApp()).get("/unknown");
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("NOT_FOUND");
+  });
+});
+
+
+describe("API catalog search safety", () => {
+  it("treats search input as literal text instead of a regular expression", () => {
+    expect(escapeSearchTerm("billing.v2+(beta)")).toBe("billing\\.v2\\+\\(beta\\)");
+    expect(escapeSearchTerm(".*")).toBe("\\.\\*");
   });
 });
