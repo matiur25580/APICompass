@@ -48,3 +48,58 @@ API liveness: `GET /api/health/live`; readiness: `GET /api/health/ready`.
 - Highlight overdue lifecycle reviews and upcoming version deprecation/sunset dates.
 - Provide per-API usage history and version lifecycle detail.
 - Scores and recommendations use imported aggregate records only; no live telemetry, uptime probing or SLA guarantees are claimed.
+
+
+---
+
+## Enterprise project guide
+
+### Product positioning
+Engineering teams discover APIs, assign accountable owners, manage versions, coordinate consumer access, plan lifecycle reviews and communicate changes.
+
+### Capability map
+- API lifecycle command center
+- API catalog and discovery
+- Ownership and stewardship
+- Version lifecycle register
+- Consumer access requests
+- Approval and entitlement review
+- Consumer application inventory
+- API subscription workspace
+- Change notice planning
+- Lifecycle review calendar
+- Imported reliability intelligence
+- Governance audit explorer
+
+### Architecture and engineering approach
+Build on the existing React, TypeScript, Express and MongoDB/Mongoose foundation. Keep domain rules and authorization in the API, validate untrusted input at boundaries, and preserve tenant scope and auditable workflow decisions where implemented.
+
+### Security and operational guidance
+- Keep production secrets outside source control; use managed secret injection and HTTPS.
+- Apply least privilege, bounded pagination, validated lifecycle transitions and server-side authorization.
+- Treat the frontend as a user-experience layer, not a security boundary.
+- The feature and integration boundaries documented in the milestone notes remain authoritative.
+
+### Quality gates
+Run the repository's documented typecheck, test, lint/format and build commands before release. Verify CI against the exact commit being reviewed.
+
+### Industry-aligned roadmap candidates
+Potential future investments include SSO/MFA, lifecycle-based provisioning, event-driven integrations with retry/idempotency contracts, stronger observability and service objectives, accessibility verification, retention controls, recovery exercises and threat-model review. These are candidates, not claims of delivered functionality.
+
+## Illustrative dashboard gallery
+The 12 dashboard concepts below are arranged in a **single vertical column**. All records, counts and chart values are fictional sample data. These are illustrative mockups, not captured product screenshots, live metrics or proof that every pictured workflow is implemented.
+
+![APICompass — 12 illustrative dashboard concepts](docs/assets/dashboard-gallery.svg)
+
+1. **API lifecycle command center** — A concept view showing the workflow context, operational signals and review priorities for api lifecycle command center.
+2. **API catalog and discovery** — A concept view showing the workflow context, operational signals and review priorities for api catalog and discovery.
+3. **Ownership and stewardship** — A concept view showing the workflow context, operational signals and review priorities for ownership and stewardship.
+4. **Version lifecycle register** — A concept view showing the workflow context, operational signals and review priorities for version lifecycle register.
+5. **Consumer access requests** — A concept view showing the workflow context, operational signals and review priorities for consumer access requests.
+6. **Approval and entitlement review** — A concept view showing the workflow context, operational signals and review priorities for approval and entitlement review.
+7. **Consumer application inventory** — A concept view showing the workflow context, operational signals and review priorities for consumer application inventory.
+8. **API subscription workspace** — A concept view showing the workflow context, operational signals and review priorities for api subscription workspace.
+9. **Change notice planning** — A concept view showing the workflow context, operational signals and review priorities for change notice planning.
+10. **Lifecycle review calendar** — A concept view showing the workflow context, operational signals and review priorities for lifecycle review calendar.
+11. **Imported reliability intelligence** — A concept view showing the workflow context, operational signals and review priorities for imported reliability intelligence.
+12. **Governance audit explorer** — A concept view showing the workflow context, operational signals and review priorities for governance audit explorer.
