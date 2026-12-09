@@ -16,6 +16,7 @@ integration("APICompass tenant and session integration", () => {
 
   beforeEach(async () => {
     await mongoose.connection.dropDatabase();
+    await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).createIndexes()));
   });
 
   afterAll(async () => {
@@ -194,6 +195,91 @@ integration("APICompass tenant and session integration", () => {
     expect(auditForB.body.items.every((item: { organizationId: string }) =>
       item.organizationId === tenantB.organization.id,
     )).toBe(true);
+  });
+
+  it("returns a stable 409 for duplicate tenant-scoped slugs, versions and usage periods", async () => {
+    const tenantA = await register("UniqueA");
+    const tenantB = await register("UniqueB");
+
+    const apiA = await createApi(tenantA.accessToken, "Primary API", "shared-api-slug");
+    const apiB = await createApi(tenantB.accessToken, "Other tenant API", "shared-api-slug");
+    expect(apiA._id).not.toBe(apiB._id);
+
+    const duplicateApi = await request(app)
+      .post("/api/apis")
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send({
+        name: "Duplicate API",
+        slug: "shared-api-slug",
+        domain: "platform",
+        protocol: "REST",
+        baseUrl: "https://duplicate.example.test",
+        ownerTeam: "Platform Engineering",
+      });
+    expect(duplicateApi.status).toBe(409);
+    expect(duplicateApi.body.error.code).toBe("RESOURCE_CONFLICT");
+
+    const consumerPayload = {
+      name: "Shared Consumer",
+      slug: "shared-consumer-slug",
+      ownerName: "Integration Owner",
+      ownerEmail: "owner@example.test",
+      environment: "staging",
+    };
+    const firstConsumer = await request(app)
+      .post("/api/consumer-apps")
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send(consumerPayload);
+    expect(firstConsumer.status).toBe(201);
+
+    const sameSlugOtherTenant = await request(app)
+      .post("/api/consumer-apps")
+      .set("Authorization", `Bearer ${tenantB.accessToken}`)
+      .send(consumerPayload);
+    expect(sameSlugOtherTenant.status).toBe(201);
+
+    const duplicateConsumer = await request(app)
+      .post("/api/consumer-apps")
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send({ ...consumerPayload, name: "Duplicate Consumer" });
+    expect(duplicateConsumer.status).toBe(409);
+    expect(duplicateConsumer.body.error.code).toBe("RESOURCE_CONFLICT");
+
+    const versionPayload = {
+      version: "1.0.0",
+      specUrl: "https://docs.example.test/openapi.json",
+    };
+    const firstVersion = await request(app)
+      .post(`/api/apis/${apiA._id}/versions`)
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send(versionPayload);
+    expect(firstVersion.status).toBe(201);
+
+    const duplicateVersion = await request(app)
+      .post(`/api/apis/${apiA._id}/versions`)
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send(versionPayload);
+    expect(duplicateVersion.status).toBe(409);
+    expect(duplicateVersion.body.error.code).toBe("RESOURCE_CONFLICT");
+
+    const period = {
+      periodStart: "2026-12-01T00:00:00.000Z",
+      periodEnd: "2026-12-02T00:00:00.000Z",
+      requestCount: 100,
+      errorCount: 2,
+    };
+    const firstSnapshot = await request(app)
+      .post(`/api/apis/${apiA._id}/usage-snapshots`)
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send(period);
+    expect(firstSnapshot.status).toBe(201);
+
+    const duplicateSnapshot = await request(app)
+      .post(`/api/apis/${apiA._id}/usage-snapshots`)
+      .set("Authorization", `Bearer ${tenantA.accessToken}`)
+      .send({ ...period, requestCount: 101 });
+    expect(duplicateSnapshot.status).toBe(409);
+    expect(duplicateSnapshot.body.error.code).toBe("RESOURCE_CONFLICT");
   });
 
   it("enforces viewer permissions and invalidates access after membership suspension", async () => {

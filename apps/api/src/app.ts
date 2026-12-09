@@ -14,6 +14,10 @@ export function createApp(){
  app.get("/api/health/ready",(_q,s)=>{const ready=databaseReady();return s.status(ready?200:503).json({status:ready?"ready":"not_ready",database:ready?"connected":"disconnected"});});
  app.use("/api",apiCompassRouter);
  app.use((_q,s)=>s.status(404).json({error:{code:"NOT_FOUND",message:"Route not found"}}));
- const errors:ErrorRequestHandler=(e,_q,s,_n)=>{if(e instanceof z.ZodError)return s.status(400).json({error:{code:"VALIDATION_ERROR",message:"Request validation failed"}});logger.error({err:e},"Unhandled request error");return s.status(500).json({error:{code:"INTERNAL_ERROR",message:"An unexpected error occurred"}});};
+ const errors:ErrorRequestHandler=(e,_q,s,_n)=>{
+  if(e instanceof z.ZodError)return s.status(400).json({error:{code:"VALIDATION_ERROR",message:"Request validation failed"}});
+  if(typeof e==="object"&&e!==null&&"code" in e&&e.code===11000)return s.status(409).json({error:{code:"RESOURCE_CONFLICT",message:"A resource with the same unique identifier already exists in this workspace"}});
+  logger.error({err:e},"Unhandled request error");return s.status(500).json({error:{code:"INTERNAL_ERROR",message:"An unexpected error occurred"}});
+ };
  app.use(errors);return app;
 }
